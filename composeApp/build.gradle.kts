@@ -93,8 +93,31 @@ kotlin {
         val commonTest by getting {
             dependencies {
                 implementation(libs.kotlin.test)
+                implementation(libs.kotlinx.coroutines.test)
+                implementation(libs.turbine)
+                // MapSettings untuk FakeSettingsManager
+                implementation(libs.multiplatform.settings.test)
             }
         }
+
+        val jvmTest by getting {
+            dependencies {
+                implementation(libs.kotlin.test)
+                implementation(libs.mockk)
+                implementation(libs.kotlinx.coroutines.test)
+                implementation(libs.turbine)
+                // Compose Desktop UI Test (menggunakan compose accessor, bukan libs catalog)
+                implementation(compose.desktop.uiTestJUnit4)
+                implementation(compose.desktop.currentOs)
+                implementation(libs.kotlin.testJunit)
+                // MapSettings untuk FakeSettingsManager di jvmTest
+                implementation(libs.multiplatform.settings.test)
+                // kotlinx-datetime untuk NoteItem rendering
+                implementation(libs.kotlinx.datetime)
+            }
+        }
+
+
     }
 }
 

@@ -2,6 +2,7 @@ package com.newsreader.di
 
 import com.newsreader.data.local.SettingsManager
 import com.newsreader.data.local.datasource.NoteLocalDataSource
+import com.newsreader.data.repository.INoteRepository
 import com.newsreader.data.repository.NoteRepository
 import com.newsreader.database.AppDatabase
 import com.newsreader.platform.BatteryInfo
@@ -14,19 +15,41 @@ import org.koin.dsl.module
 // Platform-specific module providing DatabaseDriverFactory and SettingsFactory
 expect fun platformModule(): Module
 
-val appModules = module {
+/**
+ * Module data: menyediakan semua dependency lapisan data (database, datasource,
+ * repository, settings). Dipisah agar mudah di-override saat testing.
+ */
+val dataModule = module {
 
-    // ── Data ─────────────────────────────────────────────────────────────
+    // ── Database ──────────────────────────────────────────────────────────
     single { AppDatabase(get<com.newsreader.database.DatabaseDriverFactory>().createDriver()) }
     single { NoteLocalDataSource(get()) }
-    single { NoteRepository(get()) }
+
+    // ── Repository ────────────────────────────────────────────────────────
+    single<INoteRepository> { NoteRepository(get()) }
+
+    // ── Settings ──────────────────────────────────────────────────────────
     single { SettingsManager(get<com.newsreader.data.local.SettingsFactory>().createSettings()) }
 
-    // ── Platform ─────────────────────────────────────────────────────────
+    // ── Platform services ─────────────────────────────────────────────────
     single { DeviceInfo() }
     single { NetworkMonitor() }
     single { BatteryInfo() }
+}
 
-    // ── ViewModel ────────────────────────────────────────────────────────
+/**
+ * Module ViewModel: menyediakan semua ViewModel.
+ * Menggunakan [factory] agar setiap composable mendapat instance segar.
+ */
+val viewModelModule = module {
+
+    // ── ViewModel ─────────────────────────────────────────────────────────
     factory { NotesViewModel(get(), get()) }
 }
+
+/**
+ * Daftar semua module yang digunakan aplikasi.
+ * Digunakan oleh [MyApplication] saat menginisialisasi Koin.
+ */
+val appModules = listOf(dataModule, viewModelModule)
+

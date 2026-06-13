@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -35,17 +36,49 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.koinInject
 
+/**
+ * Konstanta Test Tags untuk HomeScreen, digunakan pada UI test.
+ */
+object HomeScreenTestTags {
+    const val LOADING = "home_loading"
+    const val ERROR = "home_error"
+    const val EMPTY = "home_empty"
+    const val NOTE_LIST = "home_note_list"
+    const val SEARCH_BAR = "home_search_bar"
+    fun noteItem(id: Long) = "home_note_item_$id"
+}
+
 @Composable
 fun HomeScreen(
     uiState: UiState<List<Note>>,
     onNoteClick: (Note) -> Unit,
     onSearch: (String) -> Unit
 ) {
-    var searchQuery by remember { mutableStateOf("") }
-
     // ── [ADDED] Inject NetworkMonitor and collect connectivity state ───────
     val networkMonitor: NetworkMonitor = koinInject()
     val isConnected by networkMonitor.observeConnectivity().collectAsState(initial = true)
+
+    HomeScreenContent(
+        uiState     = uiState,
+        onNoteClick = onNoteClick,
+        onSearch    = onSearch,
+        isOnline    = isConnected
+    )
+}
+
+/**
+ * Composable internal yang menerima semua parameter secara eksplisit.
+ * Digunakan oleh [HomeScreen] (production) dan langsung pada UI test.
+ */
+@Composable
+fun HomeScreenContent(
+    uiState: UiState<List<Note>>,
+    onNoteClick: (Note) -> Unit,
+    onSearch: (String) -> Unit,
+    isOnline: Boolean = true
+) {
+    var searchQuery by remember { mutableStateOf("") }
+    val isConnected = isOnline
 
     Column(
         modifier = Modifier
@@ -111,7 +144,8 @@ fun HomeScreen(
                         .clip(RoundedCornerShape(50))
                         .background(Color.White.copy(alpha = 0.15f))
                         .border(1.dp, Color.White.copy(alpha = 0.30f), RoundedCornerShape(50))
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .testTag(HomeScreenTestTags.SEARCH_BAR),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("🔍", fontSize = 15.sp)
@@ -178,17 +212,33 @@ fun HomeScreen(
         // ── UI STATE HANDLER ─────────────────────────────────────────────
         when (uiState) {
             is UiState.Loading -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .testTag(HomeScreenTestTags.LOADING),
+                    contentAlignment = Alignment.Center
+                ) {
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, strokeWidth = 3.dp, modifier = Modifier.size(52.dp))
                 }
             }
             is UiState.Error -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .testTag(HomeScreenTestTags.ERROR),
+                    contentAlignment = Alignment.Center
+                ) {
                     Text("Error memuat catatan", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             is UiState.Empty -> {
-                Box(Modifier.fillMaxSize().padding(top = 60.dp), contentAlignment = Alignment.TopCenter) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(top = 60.dp)
+                        .testTag(HomeScreenTestTags.EMPTY),
+                    contentAlignment = Alignment.TopCenter
+                ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("📭", fontSize = 56.sp)
                         Spacer(Modifier.height(12.dp))
@@ -205,7 +255,8 @@ fun HomeScreen(
                 val notes = uiState.data
                 LazyColumn(
                     contentPadding = PaddingValues(bottom = 100.dp, top = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.testTag(HomeScreenTestTags.NOTE_LIST)
                 ) {
                     items(notes, key = { it.id }) { note ->
                         NoteItem(
@@ -228,7 +279,8 @@ fun NoteItem(
         modifier  = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
-            .clickable { onClick() },
+            .clickable { onClick() }
+            .testTag(HomeScreenTestTags.noteItem(note.id)),
         shape     = RoundedCornerShape(16.dp),
         colors    = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)

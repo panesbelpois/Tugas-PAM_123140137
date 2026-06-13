@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.newsreader.data.local.SettingsManager
 import com.newsreader.data.model.UiState
-import com.newsreader.data.repository.NoteRepository
+import com.newsreader.data.repository.INoteRepository
 import com.newsreader.domain.model.Note
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,9 +17,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class NotesViewModel(
-    private val repository: NoteRepository,
+    private val repository: INoteRepository,
     private val settingsManager: SettingsManager
 ) : ViewModel() {
+
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery = _searchQuery.asStateFlow()

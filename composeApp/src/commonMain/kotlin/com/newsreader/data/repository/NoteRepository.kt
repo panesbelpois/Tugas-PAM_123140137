@@ -8,8 +8,9 @@ import kotlinx.coroutines.flow.map
 
 class NoteRepository(
     private val localDataSource: NoteLocalDataSource
-) {
-    fun getAllNotes(isNewestFirst: Boolean): Flow<List<Note>> {
+) : INoteRepository {
+
+    override fun getAllNotes(isNewestFirst: Boolean): Flow<List<Note>> {
         val entityFlow = if (isNewestFirst) {
             localDataSource.getAllNotesDescending()
         } else {
@@ -21,27 +22,27 @@ class NoteRepository(
         }
     }
 
-    fun getNoteById(id: Long): Flow<Note?> {
+    override fun getNoteById(id: Long): Flow<Note?> {
         return localDataSource.getNoteById(id).map { it?.toDomainNote() }
     }
 
-    fun searchNotes(query: String): Flow<List<Note>> {
+    override fun searchNotes(query: String): Flow<List<Note>> {
         return localDataSource.searchNotes(query).map { entities ->
             entities.map { it.toDomainNote() }
         }
     }
 
-    suspend fun insertNote(title: String, content: String) {
+    override suspend fun insertNote(title: String, content: String) {
         val timestamp = System.currentTimeMillis()
         localDataSource.insertNote(title, content, timestamp, timestamp)
     }
 
-    suspend fun updateNote(id: Long, title: String, content: String) {
+    override suspend fun updateNote(id: Long, title: String, content: String) {
         val timestamp = System.currentTimeMillis()
         localDataSource.updateNote(id, title, content, timestamp)
     }
 
-    suspend fun deleteNote(id: Long) {
+    override suspend fun deleteNote(id: Long) {
         localDataSource.deleteNote(id)
     }
 

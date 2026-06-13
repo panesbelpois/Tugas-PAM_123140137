@@ -13,7 +13,8 @@ class MyApplication : Application() {
         startKoin {
             androidContext(this@MyApplication)
             androidLogger()
-            modules(platformModule(), appModules)
+            // dataModule + viewModelModule + platformModule
+            modules(listOf(platformModule()) + appModules)
         }
     }
 }
