@@ -12,14 +12,15 @@ Repository ini merupakan kumpulan tugas-tugas Pengembangan Aplikasi Mobile (PAM)
 
 ## Daftar Tugas
 
-| Week | Folder | Deskripsi |
+| Week | Branch | Deskripsi |
 |------|--------|-----------|
-| 4 | `Tugas-4-PAM_123140137` | Tugas minggu ke-4 |
-| 5 | `Tugas-5-PAM_123140137` | Tugas minggu ke-5 |
-| 6 | `Tugas-6-PAM_123140137` | Tugas minggu ke-6 |
-| 7 | `Tugas-7-PAM_123140137` | Tugas minggu ke-7 |
-| 8 | `Tugas-8-PAM_123140137` | Tugas minggu ke-8 |
-| 9 | `Tugas-9-PAM_123140137` | Tugas minggu ke-9/10 |
+| 4 | `week-4` | Tugas minggu ke-4 |
+| 5 | `week-5` | Tugas minggu ke-5 |
+| 6 | `week-6` | Tugas minggu ke-6 |
+| 7 | `week-7` | Tugas minggu ke-7 |
+| 8 | `week-8` | Tugas minggu ke-8 |
+| 9 | `week-9` | Tugas minggu ke-9 |
+| 10 | `week-10` | Tugas minggu ke-10 |
 
 ## Cara Menggunakan
 
