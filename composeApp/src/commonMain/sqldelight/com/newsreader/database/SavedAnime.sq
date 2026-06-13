@@ -1,0 +1,49 @@
+CREATE TABLE SavedAnimeEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    coverUrl TEXT NOT NULL,
+    status TEXT NOT NULL,
+    rating INTEGER,
+    isFavorite INTEGER NOT NULL DEFAULT 0,
+    addedAt INTEGER NOT NULL
+);
+
+selectAll:
+SELECT * FROM SavedAnimeEntity ORDER BY addedAt DESC;
+
+selectFavorites:
+SELECT * FROM SavedAnimeEntity WHERE isFavorite = 1 ORDER BY addedAt DESC;
+
+selectByStatus:
+SELECT * FROM SavedAnimeEntity WHERE status = ? ORDER BY addedAt DESC;
+
+countByStatus:
+SELECT COUNT(*) FROM SavedAnimeEntity WHERE status = ?;
+
+countFavorites:
+SELECT COUNT(*) FROM SavedAnimeEntity WHERE isFavorite = 1;
+
+selectById:
+SELECT * FROM SavedAnimeEntity WHERE id = ?;
+
+insertOrReplace:
+INSERT OR REPLACE INTO SavedAnimeEntity(id, title, coverUrl, status, rating, isFavorite, addedAt)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+updateStatus:
+UPDATE SavedAnimeEntity
+SET status = ?
+WHERE id = ?;
+
+updateRating:
+UPDATE SavedAnimeEntity
+SET rating = ?
+WHERE id = ?;
+
+updateFavorite:
+UPDATE SavedAnimeEntity
+SET isFavorite = ?
+WHERE id = ?;
+
+delete:
+DELETE FROM SavedAnimeEntity WHERE id = ?;
